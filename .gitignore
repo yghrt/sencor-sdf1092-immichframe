@@ -1,0 +1,12 @@
+# Never commit APKs, firmware dumps or device backups
+*.apk
+*.apkm
+*.apks
+*.zip
+*.img
+*.tgz
+backups/
+dumps/
+# Local helper output
+*.out
+*.log
