@@ -3,6 +3,7 @@
 - [Frame sees the Wi-Fi but never connects](#frame-sees-the-wi-fi-but-never-connects)
 - [Connected, but "Connecting to server…" forever](#connected-but-connecting-to-server-forever)
 - [Black screen after boot](#black-screen-after-boot)
+- [Weather icons missing right after power-up](#weather-icons-missing-right-after-power-up)
 - [Web UI looks broken or unstyled](#web-ui-looks-broken-or-unstyled)
 - [Frameo is back after a reboot](#frameo-is-back-after-a-reboot)
 - [SuperSU wrote recovery files](#supersu-wrote-recovery-files)
@@ -49,6 +50,14 @@ ImmichFrame can start before the network or server is ready and stall on a black
 ```sh
 adb shell "am force-stop com.immichframe.immichframe; input keyevent KEYCODE_HOME"
 ```
+
+## Weather icons missing right after power-up
+
+The frame has **no clock chip**. Every boot starts at 1970, jumps to a 2021 default date at about 25 s, and gets the real time from the network only after Wi-Fi connects (about 36 s on the test unit). HTTPS requests made before that fail certificate checks, so weather icons can be missing for the first load. They may appear on a later refresh; restarting ImmichFrame (`adb shell "am force-stop com.immichframe.immichframe; input keyevent KEYCODE_HOME"`) loads them for sure. If the router is down when the frame starts, the date stays wrong until Wi-Fi returns. Check with:
+```sh
+adb shell date
+```
+Timeline details: [device report → Clock and boot timing](device-report.md#clock-and-boot-timing).
 
 ## Web UI looks broken or unstyled
 

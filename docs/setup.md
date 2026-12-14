@@ -3,7 +3,7 @@
 This takes a Frameo frame from factory state (or after a factory reset) to ImmichFrame as the only home screen, with root locked down and vendor bloat disabled. Plan on about 45 minutes.
 
 - [0. Prerequisites](#0-prerequisites)
-- [1. Connect ADB](#1-connect-adb)
+- [1. Connect ADB](#1-connect-adb) (and [1b. back up first](#1b-recommended-back-up-before-changing-anything))
 - [2. Wi-Fi](#2-wi-fi)
 - [3. Install ImmichFrame](#3-install-immichframe)
 - [4. Make ImmichFrame the home app](#4-make-immichframe-the-home-app)
@@ -37,6 +37,8 @@ Tested files:
 | `ImmichFrame_v52.apk` | `9c8fe6e3b24c092114530a836e6354d3f9cb317a1c6e39f375b2deb916f65c87` |
 | `supersu-2-82.apk` | `00406941d35d8b980dca95bd3aa6f07d857f4bc1c908328146d7552e35cd5003` |
 
+These are the hashes of the copies tested here. A download from another source can be a different build of the same version, so its hash may differ. For SuperSU, the **signer check** below is what counts.
+
 Check SuperSU's signing certificate before installing it (`keytool` ships with any JDK):
 
 ```sh
@@ -59,6 +61,10 @@ adb devices -l                     # expect: <serial>  device product:SDF1092 mo
 adb shell getprop ro.build.version.release          # 6.0.1
 adb shell "su -c id"               # uid=0(root): factory SuperSU, see step 5
 ```
+
+### 1b. Recommended: back up before changing anything
+
+Step 5 changes `/system` (the SuperSU binary update). Before that, take a raw backup of everything before `userdata` (about 1.4 GB, 4 minutes over USB) and verify it. Commands and checks: [device report → Backup](device-report.md#backup). Keep the image private. Restoring it hasn't been tested, but without it there's no way back at all.
 
 ---
 

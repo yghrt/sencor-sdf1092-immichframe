@@ -15,21 +15,53 @@ Observations from one unit, December 2026, examined over USB ADB. Unique identif
 | Android | 6.0.1, API 23, **security patch 2016-07-05**, `user` build, `ro.debuggable=0` |
 | SELinux | **Permissive** |
 | Display | 1280×800, 160 dpi, panel rotated (`ro.sf.hwrotation=270`) |
-| Storage | `/data` about 13 GB |
+| RAM | 1 GB (`MemTotal: 1023552 kB`), 128 MiB zram |
+| Storage | 16 GB eMMC (30,785,536 sectors of 512 B), `/data` about 13 GB |
 | Wi-Fi | **RK915** (SDIO), 2.4 GHz only, driver built 2023-03-17 |
 | Bluetooth | Present, off by default |
 | WebView | `com.google.android.webview` **107.0.5304.36** in `/system/app/webview` |
+| CA roots | Let's Encrypt **ISRG Root X1** (`6187b673.0`, valid to 2035) present, so HTTPS to Let's Encrypt sites works without adding certificates. ISRG Root X2 is not present |
+| RTC | **None** (`hctosys: unable to open rtc device (rtc0)`), see [Clock and boot timing](#clock-and-boot-timing) |
+| USB | `2207:0006` (Rockchip) |
 | Frameo | `net.frameo.frame` v1.30.13 in `/system/priv-app`, updated to v1.33.3 |
 | Recovery | Rockchip stock recovery (no TWRP/CWM) |
 
-Closely related: [Runxion ZN-DP1002 (RK3126)](https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/runxion-zn-dp1002-rk3126.md) in wesbos/photo-frame-dashboard, with the same platform, patch level, WebView and build user (`wanghy`).
+Closely related: [Runxion ZN-DP1002 (RK3126)](https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/runxion-zn-dp1002-rk3126.md) in wesbos/photo-frame-dashboard. It has the same platform, patch level, WebView, Wi-Fi chip, build user (`wanghy`) and even the same `userdata` start sector (2,842,624). That looks like the same firmware line with a different vendor tag, though this unit has no `iotv` agent.
+
+## Partition layout
+
+| Name | Device | Start (sector) | Size (KiB) |
+|---|---|---|---|
+| `uboot` | `mmcblk0p1` | | 4,096 |
+| `misc` | `mmcblk0p2` | | 4,096 |
+| `resource` | `mmcblk0p3` | | 16,384 |
+| `kernel` | `mmcblk0p4` | | 12,288 |
+| `boot` | `mmcblk0p5` | 90,112 | 12,288 |
+| `recovery` | `mmcblk0p6` | 114,688 | 32,768 |
+| `backup` | `mmcblk0p7` | | 65,536 |
+| `cache` | `mmcblk0p8` | | 131,072 |
+| `metadata` | `mmcblk0p9` | | 16,384 |
+| `kpanic` | `mmcblk0p10` | | 4,096 |
+| `system` | `mmcblk0p11` | 614,400 | 1,048,576 |
+| `radical_update` | `mmcblk0p12` | | 65,536 |
+| `userdata` | `mmcblk0p13` | 2,842,624 | 13,971,456 |
+
+Partition MD5 on this unit: `boot` `63f159f7d177765919d54e1c7173d871`, `recovery` `d36913050cf8a174b3a1dcdf7d886310`. If yours match, you very likely have the same firmware.
+
+## ADB
+
+- USB ADB worked out of the box, and no authorization prompt ever appeared. SystemUI is disabled from the factory, so a prompt couldn't be shown anyway.
+- `/data/misc/adb/adb_keys` comes from the factory image (dated 2021-05-15) and holds **one key from the vendor's developer machine**. The connecting PC's key is **in neither `/data/misc/adb/adb_keys` nor `/adb_keys`** (which doesn't exist), yet it connects. So `adbd` doesn't appear to enforce key authorization, even though `ro.adb.secure=1`. **Anyone with physical USB access gets a shell**, and root, because SuperSU allows the ADB shell.
+- No network ADB (`service.adb.tcp.port` not set).
 
 ## Root
 
 - `/system/xbin/su` and `/system/xbin/daemonsu` (Chainfire **SuperSU 2.45**) come from the factory. `/init.rk30board.rc` starts `daemonsu --auto-daemon` as an init service and `chmod 06755` both binaries at boot.
 - The SuperSU **manager app (`eu.chainfire.supersu`) is not installed** from the factory. The daemon listens on the abstract socket `@eu.chainfire.supersu`, and without the manager it **grants root to any caller**. A test running `su` under an app's UID returned `uid=0`.
 - `adbd` runs as `shell`, and `su` works from `adb shell`.
-- **Fix used in this guide:** SuperSU 2.82 manager, binary updated in Normal (system) mode, default access **Deny**, ADB shell allowed. Afterwards `su` from an app's UID fails (exit 1), while adb keeps root.
+- **Fix used in this guide:** SuperSU 2.82 manager, binary updated in Normal (system) mode, default access **Deny**, ADB shell allowed. Afterwards `su` from an app's UID fails (exit 1), while adb keeps root. This was confirmed again after several reboots.
+- After the update, Android logs `Unable to launch app eu.chainfire.supersu … process is bad` at `BOOT_COMPLETED`. It has no visible effect: the policy above still applies.
+- `adb exec-out "su -c 'dd …'"` through SuperSU 2.82 is **byte-exact**: the `boot` partition read this way matched the on-device MD5 and byte count. That makes raw backups over USB trustworthy (see [Backup](#backup)).
 
 ## Network exposure
 
@@ -65,9 +97,46 @@ Adups is the OTA-update vendor whose firmware was found in 2016 to send text mes
 
 Disabling it (`pm disable`) stopped all of its network activity on the next boot. A **factory reset re-enables it.**
 
+## Clock and boot timing
+
+The frame has **no RTC**, so every boot starts at 1970. One `adb reboot` with ImmichFrame as HOME, on 2.4 GHz WPA2 Wi-Fi, from the frame's `logcat`, counted from kernel start:
+
+| Time | Event |
+|---|---|
+| ~24 s | Network time service starts; the clock reads 1970-01-01 |
+| **~25.5 s** | ImmichFrame started as HOME |
+| 25.6 s | Clock set to a **2021-05-15** default date (`Setting time of day to sec=1621036800`) |
+| ~32.5 s | Wi-Fi connected |
+| **~35.7 s** | Real time set from the network, about 3 s after Wi-Fi |
+| 31–38 s | Boot finished and `BOOT_COMPLETED` |
+
+For about the first 10 seconds, ImmichFrame runs with a 2021 date, so **HTTPS requests in that window can fail** on certificate validity (e.g. weather icons from `openweathermap.org`). Photos from an ImmichFrame server over plain HTTP on the LAN aren't affected. If the network or router is down at power-up, the date stays wrong until Wi-Fi comes back.
+
+## Backup
+
+A raw, read-only backup of everything before `userdata` (bootloader, kernel, boot, recovery, system, …) takes about 4 minutes over USB:
+
+```sh
+# userdata start in 512-byte sectors (2842624 on this unit = 1388 MiB)
+adb shell cat /sys/block/mmcblk0/mmcblk0p13/start
+adb exec-out "su -c 'dd if=/dev/block/mmcblk0 bs=1048576 count=1388 2>/dev/null'" \
+  | tee >(sha256sum > stream.sha256) | gzip -1 > emmc-0-2842624.img.gz
+```
+On Windows Git Bash, first run `export MSYS2_ARG_CONV_EXCL="/dev;/sys;/data;/system;/proc"`, so device paths aren't rewritten.
+
+Then verify it, as done on this unit:
+- Raw size equals the sector count × 512.
+- `zcat emmc-0-2842624.img.gz | sha256sum` equals `stream.sha256`.
+- `boot`, `recovery` and the first 16 MiB of `system`, re-read from the frame, match the same byte ranges in the image.
+- It's real data: it isn't mostly `0xCC`, and all 256 byte values appear.
+
+**Keep the image private** (it contains device-specific data) and never publish it or its hash. **Restoring was not tested.** Writing it back needs Rockchip loader mode and `rkdeveloptool`, see the RK3126 pages in wesbos/photo-frame-dashboard.
+
 ## Residual risk
 
 These remain after the setup in this guide:
+
+- **Physical access means root:** `adbd` doesn't check keys, and SuperSU allows the ADB shell. Anyone who can plug a USB cable into the frame gets full control. That's acceptable for a frame in a family home; keep it in mind otherwise.
 
 - Android 6.0.1 with the **2016-07 security patch**, a **WebView 107** engine (2022) and **permissive SELinux**. On Android 6, WebView renders inside the app's own process, so a malicious page or image only needs to compromise ImmichFrame. Root is now denied to it.
 - ImmichFrame's **unauthenticated remote-control port 53287** (nuisance-level: it can't change the server or secret).
