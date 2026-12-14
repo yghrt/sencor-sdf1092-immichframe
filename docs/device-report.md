@@ -22,7 +22,7 @@ Observations from one unit, December 2026, examined over USB ADB. Unique identif
 | WebView | `com.google.android.webview` **107.0.5304.36** in `/system/app/webview` |
 | CA roots | Let's Encrypt **ISRG Root X1** (`6187b673.0`, valid to 2035) present, so HTTPS to Let's Encrypt sites works without adding certificates. ISRG Root X2 is not present |
 | RTC | **None** (`hctosys: unable to open rtc device (rtc0)`), see [Clock and boot timing](#clock-and-boot-timing) |
-| USB | `2207:0006` (Rockchip) |
+| USB | `2207:0006` (Rockchip). Worked with a **USB-A (PC) to USB-C (frame)** data cable; USB-C to USB-C not tried (on some related RK3126 frames it doesn't work) |
 | Frameo | `net.frameo.frame` v1.30.13 in `/system/priv-app`, updated to v1.33.3 |
 | Recovery | Rockchip stock recovery (no TWRP/CWM) |
 

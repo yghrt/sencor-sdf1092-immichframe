@@ -53,7 +53,7 @@ If the owner or fingerprint differs, **don't install it.**
 
 ## 1. Connect ADB
 
-1. Connect the frame's USB port (next to the power input) to your PC.
+1. Connect the frame's USB-C port (next to the power input) to your PC with a **USB-A to USB-C data cable**. That's what worked on the tested unit; charge-only cables won't show a device. On some related RK3126 frames, USB-C to USB-C cables don't work at all.
 2. ADB was on out of the box on the tested unit. If it isn't: Frameo → **Settings → About → Beta program**, then toggle **ADB access** on → off → on.
 
 ```sh
