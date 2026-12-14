@@ -27,7 +27,7 @@ Commands are shown for a terminal opened in this repository's folder, with `adb`
 |---|---|
 | `adb` (Android platform-tools) | <https://developer.android.com/tools/releases/platform-tools> |
 | ImmichFrame Android APK (v52 tested; any release with `minSdk` 23 or lower works) | <https://github.com/immichFrame/ImmichFrame_Android/releases> |
-| SuperSU **2.82** APK (`eu.chainfire.supersu`) | The original site is gone. The APK is mirrored on APKMirror. **Check the signer** (below). |
+| SuperSU **2.82** APK (`eu.chainfire.supersu`) | <https://supersuroot.org/download/> **Check the signer** (below). |
 | ImmichFrame **server** next to your Immich | <https://immichframe.dev/docs/getting-started/quick-start> |
 
 Tested files:
