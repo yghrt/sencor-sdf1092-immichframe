@@ -1,6 +1,8 @@
-# Sencor SDF1092 → ImmichFrame
+# Sencor SDF1092 ImmichFrame guide
 
 Turn a **Sencor SDF1092** Frameo digital photo frame into a locked-down **[ImmichFrame](https://immichframe.dev)** display for your own **[Immich](https://immich.app)** photo library, with no Frameo cloud, no vendor updater and no root for apps.
+
+Also searched as *Sencor SDF 1092*, *SDF-1092* or *Sencor 10.1" Frameo frame*. The guide covers ADB access, root, removing Frameo and the Adups updater, and running ImmichFrame on this Android 6 digital photo frame.
 
 > Tested on one unit in December 2026. Other Frameo frames on the same Rockchip RK3126 / Android 6.0.1 platform will probably behave the same, but **check your device's details first** ([docs/device-report.md](docs/device-report.md)).
 
