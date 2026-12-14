@@ -26,7 +26,16 @@ Observations from one unit, December 2026, examined over USB ADB. Unique identif
 | Frameo | `net.frameo.frame` v1.30.13 in `/system/priv-app`, updated to v1.33.3 |
 | Recovery | Rockchip stock recovery (no TWRP/CWM) |
 
-Closely related: [Runxion ZN-DP1002 (RK3126)](https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/runxion-zn-dp1002-rk3126.md) in wesbos/photo-frame-dashboard. It has the same platform, patch level, WebView, Wi-Fi chip, build user (`wanghy`) and even the same `userdata` start sector (2,842,624). That looks like the same firmware line with a different vendor tag, though this unit has no `iotv` agent.
+**Same frame as the Rollei Smart Frame WiFi 100.** The [Rollei Smart Frame WiFi 100](https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/rollei-smartframe-100.md) runs the same Harmony/ZhiHeXing board firmware, `F6010T_ZhiHeXing_1001`, in an older build (2025-11-07), with a 32 GB eMMC. It has the same partition layout up to `userdata` and the same 735-byte factory `adb_keys` dated 2021-05-15. In its **product photos** it looks physically identical to the Sencor; it wasn't compared in hand or opened up. It's very likely the same product under two brands. The boot, recovery and kernel hashes differ (different builds).
+
+Also related, in wesbos/photo-frame-dashboard:
+- the [Rollei Smart Frame WiFi 107](https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/rollei-smartframe-107.md) (`F6010T_ZhiHeXing_1010`, a newer board revision);
+- the [Veidoo F10](https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/veidoo-f10.md);
+- the [Runxion ZN-DP1002 (RK3126)](https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/runxion-zn-dp1002-rk3126.md).
+
+All use the same `wanghy` build line, RK915 Wi-Fi and WebView 107. The Runxion also has the same `userdata` start sector and ships the hidden `iotv` agent, which this unit doesn't.
+
+The Sencor's own record in that catalog: [wesbos/photo-frame-dashboard#371](https://github.com/wesbos/photo-frame-dashboard/pull/371).
 
 ## Partition layout
 

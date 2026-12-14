@@ -6,6 +6,8 @@ Also searched as *Sencor SDF 1092*, *SDF-1092* or *Sencor 10.1" Frameo frame*. T
 
 > Tested on one unit in December 2026. Other Frameo frames on the same Rockchip RK3126 / Android 6.0.1 platform will probably behave the same, but **check your device's details first** ([docs/device-report.md](docs/device-report.md)).
 
+**Same frame as the Rollei Smart Frame WiFi 100?** Very likely. In product photos it looks identical, and it runs the same Harmony/ZhiHeXing board firmware (`F6010T_ZhiHeXing_1001`) with the same layout. Rollei owners can probably follow this guide, and Sencor owners can use the [Rollei WiFi 100 notes](https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/rollei-smartframe-100.md). It was compared from photos only, not with a unit in hand, so check the firmware string first: `adb shell getprop ro.build.display.id`.
+
 ## What you get
 
 - ImmichFrame starts at boot as the home screen. Frameo is disabled.
@@ -26,6 +28,7 @@ Also searched as *Sencor SDF 1092*, *SDF-1092* or *Sencor 10.1" Frameo frame*. T
 | Screen | 1280×800, 160 dpi |
 | ADB | Over USB, enabled out of the box on the tested unit |
 | Root | Factory **SuperSU** daemon, granting root to everyone |
+| Same hardware sold as | Rollei Smart Frame WiFi 100 (same `F6010T_ZhiHeXing_1001` board; looks identical in product photos) |
 
 Full details and the security audit: **[docs/device-report.md](docs/device-report.md)**.
 
